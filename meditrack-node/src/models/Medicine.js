@@ -45,6 +45,12 @@ const Medicine = sequelize.define('Medicine', {
     allowNull: true,
     field: 'created_at',
   },
+  avgDailySales: {
+    type: DataTypes.FLOAT,
+    allowNull: true,
+    defaultValue: 0,
+    field: 'avg_daily_sales',
+  },
 }, {
   tableName: 'medicines',
   timestamps: false,

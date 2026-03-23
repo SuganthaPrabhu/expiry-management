@@ -207,17 +207,28 @@
                     });
                     return;
                 }
-                html5QrCode = new Html5Qrcode("reader");
-                html5QrCode.start({ facingMode: "environment" }, { fps: 15, qrbox: 250 }, onScanSuccess)
-                    .then(() => {
-                        document.getElementById('scanBtn').innerText = "STOP SCANNER";
-                        document.getElementById('scanBtn').classList.replace('btn-warning', 'btn-danger');
-                    })
-                    .catch((err) => {
-                        console.error('Failed to start scanner:', err);
-                        alert("Camera access denied! Please click the blocked camera icon (with the red X) in your Chrome address bar to allow localhost to use your camera, or verify a webcam is connected.");
-                        html5QrCode = null;
-                    });
+                Html5Qrcode.getCameras().then(devices => {
+                    if (devices && devices.length) {
+                        var cameraId = devices[0].id;
+                        html5QrCode = new Html5Qrcode("reader");
+                        html5QrCode.start(cameraId, { fps: 15, qrbox: 250 }, onScanSuccess)
+                            .then(() => {
+                                document.getElementById('scanBtn').innerText = "STOP SCANNER";
+                                document.getElementById('scanBtn').classList.replace('btn-warning', 'btn-danger');
+                            })
+                            .catch((err) => {
+                                console.error('Failed to start scanner:', err);
+                                alert("Camera access denied! Please click the blocked camera icon (with the red X) in your Chrome address bar to allow localhost to use your camera, or verify a webcam is connected.");
+                                html5QrCode = null;
+                            });
+                    } else {
+                        alert("No cameras found on this device!");
+                        document.getElementById('scanBtn').innerText = "ACTIVATE SCANNER";
+                    }
+                }).catch(err => {
+                    console.error(err);
+                    alert("Error accessing cameras. Please ensure you have granted hardware permission in Chrome.");
+                });
             });
 
             function onScanSuccess(decodedText) {

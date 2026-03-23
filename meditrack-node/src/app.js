@@ -17,6 +17,10 @@ const authRoutes = require('./routes/auth');
 const dashboardRoutes = require('./routes/dashboard');
 const medicineRoutes = require('./routes/medicine');
 const scanRoutes = require('./routes/scan');
+const analyticsRoutes = require('./routes/analytics');
+
+// Initialize AI Monitoring Agent
+require('./services/expiryScheduler');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -64,7 +68,8 @@ app.use(flash());
 app.use('/', authRoutes);
 app.use('/', dashboardRoutes);
 app.use('/', medicineRoutes);
-app.use('/', scanRoutes);
+app.use('/scan', scanRoutes);
+app.use('/analytics', analyticsRoutes);
 
 // Start server
 async function start() {

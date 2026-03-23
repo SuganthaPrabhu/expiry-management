@@ -93,48 +93,37 @@
             </div>
         </div>
 
-        <!-- Metrics Grid -->
+        <!-- Metrics Grid (AI Analytics) -->
         <div class="row g-4 mb-5">
-            <div class="col-md-4 col-lg-3">
+            <div class="col-md-6 col-lg-3">
                 <div class="glass-card metric-card animate-in" style="animation-delay: 0.1s">
                     <div class="metric-label">Total Medicines</div>
-                    <div class="metric-value text-primary"><%= totalMedicines %></div>
-                    <div class="small text-muted"><i class="bi bi-graph-up-arrow text-success me-1"></i> System Active
-                    </div>
+                    <div class="metric-value text-primary" id="aiTotalMedicines">...</div>
+                    <div class="small text-muted"><i class="bi bi-graph-up-arrow text-success me-1"></i> System Active</div>
                 </div>
             </div>
 
-            <div class="col-md-4 col-lg-3">
-                <div class="glass-card metric-card animate-in" style="animation-delay: 0.2s">
-                    <div class="metric-label">Expired Items</div>
-                    <div class="metric-value text-danger"><%= expiredCount %></div>
-                    <div class="small text-muted"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>
-                        Requires Action</div>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card metric-card animate-in" style="animation-delay: 0.2s; border: 1px solid rgba(220, 38, 38, 0.3); background: rgba(254, 242, 242, 0.5);">
+                    <div class="metric-label text-danger fw-bold">HIGH RISK</div>
+                    <div class="metric-value text-danger" id="aiHighRisk">...</div>
+                    <div class="small text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i> Immediate Action Required</div>
                 </div>
             </div>
 
-            <div class="col-md-4 col-lg-2">
+            <div class="col-md-6 col-lg-3">
                 <div class="glass-card metric-card animate-in" style="animation-delay: 0.3s">
-                    <div class="metric-label">Expiring Soon</div>
-                    <div class="metric-value text-warning"><%= expiringSoon %></div>
-                    <div class="small text-muted">Next 30 Days</div>
+                    <div class="metric-label">Medium Risk</div>
+                    <div class="metric-value text-warning" id="aiMediumRisk">...</div>
+                    <div class="small text-muted">Monitor Closely</div>
                 </div>
             </div>
 
-            <div class="col-md-4 col-lg-2">
+            <div class="col-md-6 col-lg-3">
                 <div class="glass-card metric-card animate-in" style="animation-delay: 0.4s">
-                    <div class="metric-label">Low Stock</div>
-                    <div class="metric-value text-orange" style="color: #f59e0b"><%= lowStock %></div>
-                    <div class="small text-muted">Refill Needed</div>
-                </div>
-            </div>
-
-            <div class="col-md-4 col-lg-2">
-                <div class="glass-card metric-card animate-in"
-                    style="animation-delay: 0.5s; background: #0f172a; color: white;">
-                    <div class="metric-label text-slate-400">High Risk</div>
-                    <div class="metric-value text-white shadow-glow"><%= highRisk %></div>
-                    <div class="small opacity-50">Critical Analysis</div>
+                    <div class="metric-label">Low Risk / Safe</div>
+                    <div class="metric-value text-success" id="aiLowRisk">...</div>
+                    <div class="small text-muted">Sufficient Expiry Buffer</div>
                 </div>
             </div>
         </div>
@@ -156,6 +145,9 @@
                                 <a href="/medicine" class="btn btn-outline-secondary btn-modern">
                                     Audit Full Inventory
                                 </a>
+                                <button onclick="triggerTestTelegram()" class="btn btn-outline-info btn-modern d-flex align-items-center gap-2">
+                                    <i class="bi bi-telegram"></i> Test Telegram
+                                </button>
                             </div>
                             <div class="mt-4 p-3 rounded-3 text-start small status-note">
                                 <div class="fw-700 text-primary mb-1"><i class="bi bi-info-circle me-2"></i>
@@ -175,6 +167,21 @@
         </div>
     </div>
     <script>
+        function triggerTestTelegram() {
+            if(!confirm("Are you sure you want to test the Telegram API? This will send a Telegram message to your Bot.")) return;
+            
+            fetch('/analytics/test-telegram', { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.success) alert("Test message sent successfully! Check Telegram.");
+                    else alert("Failed: " + data.error);
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Network error triggering test.");
+                });
+        }
+
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
         const themeText = document.getElementById('themeText');
@@ -195,6 +202,19 @@
             themeIcon.className = isDark ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
             themeText.innerText = isDark ? 'Light View' : 'Dark View';
         }
+
+        // Fetch AI Analytics Data
+        document.addEventListener('DOMContentLoaded', () => {
+            fetch('/analytics/expiry')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('aiTotalMedicines').innerText = data.totalMedicines || 0;
+                    document.getElementById('aiHighRisk').innerText = data.highRisk || 0;
+                    document.getElementById('aiMediumRisk').innerText = data.mediumRisk || 0;
+                    document.getElementById('aiLowRisk').innerText = data.safe + data.lowRisk || 0;
+                })
+                .catch(err => console.error("Failed to fetch AI analytics", err));
+        });
     </script>
 </body>
 

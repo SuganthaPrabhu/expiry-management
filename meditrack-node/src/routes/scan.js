@@ -21,7 +21,7 @@ const GLOBAL_REGISTRY = {
 };
 
 // POST /scan/parse -> JSON
-router.post('/scan/parse', ensureAuthenticated, async (req, res) => {
+router.post('/parse', ensureAuthenticated, async (req, res) => {
   try {
     const barcode = req.body.barcode;
     console.log('Received barcode for parsing:', barcode);
